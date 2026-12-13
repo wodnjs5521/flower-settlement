@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>꽃 출하 정산</title>
+<meta name="theme-color" content="#1f6b45">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="upload-af7cd2d6759cb910.png">
+<link rel="apple-touch-icon" href="upload-af7cd2d6759cb910.png">
+<script src="https://accounts.google.com/gsi/client" async></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f6f5f1; --surface:#fcfcfb; --surface-2:#efeee9; --line:#e2e0d9;
+  --ink:#0b0b0b; --ink-2:#52514e; --ink-3:#86847e;
+  --accent:#1f6b45; --accent-ink:#ffffff; --accent-soft:#e3efe7;
+  --series:#008300; --warn:#a15c00; --warn-soft:#fbf0dc; --danger:#b3261e; --danger-soft:#fbe5e3;
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme=light]){
+    color-scheme: dark;
+    --bg:#121211; --surface:#1a1a19; --surface-2:#242422; --line:#33332f;
+    --ink:#f0efec; --ink-2:#c3c2b7; --ink-3:#8f8e86;
+    --accent:#5cc28a; --accent-ink:#0d1f15; --accent-soft:#1f3328;
+    --series:#0ca30c; --warn:#e2a33f; --warn-soft:#33281a; --danger:#f08a83; --danger-soft:#3a1f1d;
+  }
+}
+:root[data-theme=dark]{
+  color-scheme: dark;
+  --bg:#121211; --surface:#1a1a19; --surface-2:#242422; --line:#33332f;
+  --ink:#f0efec; --ink-2:#c3c2b7; --ink-3:#8f8e86;
+  --accent:#5cc28a; --accent-ink:#0d1f15; --accent-soft:#1f3328;
+  --series:#0ca30c; --warn:#e2a33f; --warn-soft:#33281a; --danger:#f08a83; --danger-soft:#3a1f1d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans KR",system-ui,sans-serif;font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 80px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 2px 14px}
+h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.01em}
+h1 small{display:block;font-size:12px;font-weight:500;color:var(--ink-3);letter-spacing:0}
+h2{font-size:15px;margin:0 0 10px;font-weight:600}
+select,input,textarea,button{font:inherit;color:inherit}
+select,input[type=text],input[type=date],input[type=number],textarea{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
+textarea{min-height:140px;resize:vertical;font-size:13px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px}
+.kpi .l{font-size:12px;color:var(--ink-2)}
+.kpi .v{font-size:20px;font-weight:700;margin-top:2px;letter-spacing:-.01em}
+.kpi.hero{grid-column:1/-1;background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.kpi.hero .l{color:inherit;opacity:.85}
+.kpi.hero .v{font-size:30px}
+.kpi:last-child{grid-column:1/-1;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.kpi:last-child .v{font-size:17px}
+.kpi .s{font-size:12px;opacity:.8;margin-top:2px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.seg{display:inline-flex;background:var(--surface-2);border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;padding:6px 12px;border-radius:8px;font-size:13px;cursor:pointer;color:var(--ink-2)}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:500}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent;font-weight:600}
+.btn.danger{color:var(--danger);border-color:var(--danger)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.sm{padding:5px 10px;font-size:13px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.actions .btn{padding:14px;font-size:15px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.actions .btn span{font-size:12px;font-weight:400;opacity:.8}
+.chart-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px -4px 0;padding:0 4px}
+svg text{font-family:inherit}
+.bar{fill:var(--series)}
+.bar-hit:hover + .bar,.bar-hit:focus + .bar{opacity:.75}
+.axis{fill:var(--ink-3);font-size:10px}
+.grid{stroke:var(--line);stroke-width:1}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--surface);padding:6px 9px;border-radius:8px;font-size:12px;line-height:1.35;z-index:20;display:none;white-space:nowrap}
+.tip b{font-size:14px;display:block}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:500;color:var(--ink-2);font-size:12px}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+.muted{color:var(--ink-3)}
+.small{font-size:12px}
+.sharebar{height:6px;border-radius:3px;background:var(--series);display:block;margin-top:3px}
+details summary{cursor:pointer;color:var(--ink-2);font-size:13px}
+.panel{display:none}
+.panel.open{display:block}
+.pv{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:13px}
+.pv .top{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+.tag.dup{background:var(--surface-2);color:var(--ink-3)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.note{font-size:12px;padding:8px 10px;border-radius:8px;background:var(--warn-soft);color:var(--warn);margin-top:8px}
+.note.ok{background:var(--accent-soft);color:var(--accent)}
+.note.err{background:var(--danger-soft);color:var(--danger)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.form-grid label{font-size:12px;color:var(--ink-2);display:flex;flex-direction:column;gap:3px}
+.items-tbl input{padding:5px 6px;font-size:13px;border-radius:6px;text-align:right}
+.items-tbl td{padding:3px 2px}
+.items-tbl td:first-child input,.items-tbl td:nth-child(2) input{text-align:left}
+.thumb[hidden]{display:none}
+.thumb{max-width:100%;max-height:220px;border-radius:10px;border:1px solid var(--line);display:block;margin:8px 0}
+.rec{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.rec:last-child{border-bottom:0}
+.rec .src{font-size:12px;color:var(--ink-3)}
+.rec-detail{background:var(--surface-2);border-radius:10px;padding:10px;margin:0 0 10px;font-size:12px}
+.status{font-size:12px;color:var(--ink-3);margin:-6px 2px 12px}
+.empty{color:var(--ink-3);font-size:13px;padding:14px 0;text-align:center}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (min-width:620px){.kpis{grid-template-columns:repeat(4,1fr)}.kpi:last-child{grid-column:span 1;display:block}.kpi:last-child .v{font-size:20px}.kpi.hero{grid-column:span 1}.kpi.hero .v{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>꽃 출하 정산<small>공판장 문자 · 거래처 팩스</small></h1>
+    <select id="year" aria-label="연도" style="width:auto"></select>
+  </header>
+  <div class="status" id="status">불러오는 중…</div>
+  <div class="card" id="authCard">
+    <div class="row" style="justify-content:space-between">
+      <div class="small" id="who">구글 계정으로 로그인하면 내 구글 드라이브에 장부가 저장됩니다.</div>
+      <div class="row">
+        <button class="btn primary" id="loginBtn">구글로 로그인</button>
+        <button class="btn sm" id="setBtn" hidden>설정</button>
+        <button class="btn sm" id="logoutBtn" hidden>로그아웃</button>
+      </div>
+    </div>
+    <div id="setPanel" hidden style="margin-top:12px">
+      <label class="small muted" for="gemKey">팩스 사진 읽기용 Gemini API 키 (선택)</label>
+      <input type="password" id="gemKey" autocomplete="off" placeholder="AIza…">
+      <label class="small muted" for="gemModel" style="display:block;margin-top:8px">Gemini 모델 이름</label>
+      <input type="text" id="gemModel" autocomplete="off">
+      <p class="small muted" style="margin:8px 0 0">키와 모델은 내 장부 파일 안에 저장되어 폰을 바꿔도 따라옵니다. 무료 등급 키로 읽은 사진은 구글이 서비스 개선에 쓰고 사람이 검토할 수 있습니다.</p>
+      <div class="row" style="margin-top:8px"><button class="btn primary sm" id="setSave">설정 저장</button><span class="small" id="setMsg"></span></div>
+    </div>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="actions">
+    <button class="btn" id="openSms">문자 붙여넣기<span>공판장 출하정산서</span></button>
+    <button class="btn" id="openFax">팩스 사진 올리기<span>거래명세서 촬영본</span></button>
+  </div>
+
+  <!-- 문자 입력 -->
+  <div class="card panel" id="smsPanel">
+    <h2>공판장 문자 붙여넣기</h2>
+    <p class="small muted" style="margin:0 0 8px">출하정산서 문자를 복사해 그대로 붙여넣으세요. 여러 통을 한꺼번에 붙여도 되고, 이미 저장된 문자는 자동으로 건너뜁니다. 문자 백업 앱(SMS Backup &amp; Restore)의 백업 파일(.xml)을 고르면 올해 문자를 한꺼번에 가져옵니다.</p>
+    <textarea id="smsText" placeholder="제목 출하정산서(절화) - …&#10;[Web발신]&#10;aT화훼공판장 … 절화경매 결과 (2026/11/16)&#10;…"></textarea>
+    <div class="row" style="margin-top:8px"><button class="btn" id="smsParse">읽기</button><label class="btn" for="smsFile">백업 파일 가져오기</label><input type="file" id="smsFile" accept=".xml,.txt,.csv,text/xml,text/plain,text/csv,application/xml" hidden><button class="btn sm" id="smsClose" style="margin-left:auto">닫기</button></div>
+    <div id="smsPreview"></div>
+  </div>
+
+  <!-- 팩스 입력 -->
+  <div class="card panel" id="faxPanel">
+    <h2>팩스 거래명세서</h2>
+    <p class="small muted" style="margin:0 0 8px">팩스를 찍은 사진을 올리면 표를 읽어 아래 칸을 채웁니다. 저장하기 전에 숫자를 꼭 한 번 확인해 주세요.</p>
+    <div class="row">
+      <label class="btn primary" for="faxFile" id="faxPick" style="display:none">사진 선택</label>
+      <input type="file" id="faxFile" accept="image/*" hidden>
+      <button class="btn" id="faxManual">직접 입력</button>
+      <button class="btn sm" id="faxClose" style="margin-left:auto">닫기</button>
+    </div>
+    <div id="faxAiNote"></div>
+    <img id="faxThumb" class="thumb" alt="" hidden>
+    <div id="faxForm"></div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:4px">
+      <h2 style="margin:0">기간별 수입</h2>
+      <div class="seg" id="periodSeg">
+        <button data-v="week" aria-pressed="false">주</button>
+        <button data-v="month" aria-pressed="true">월</button>
+        <button data-v="year" aria-pressed="false">년</button>
+      </div>
+    </div>
+    <div class="row" style="justify-content:space-between">
+      <div class="small muted" id="chartCaption"></div>
+      <div class="seg" id="metricSeg">
+        <button data-v="net" aria-pressed="true">실수령</button>
+        <button data-v="gross" aria-pressed="false">판매대금</button>
+      </div>
+    </div>
+    <div class="chart-scroll" id="chart"></div>
+    <details style="margin-top:10px"><summary>표로 보기</summary><div id="periodTable" style="overflow-x:auto;margin-top:6px"></div></details>
+  </div>
+
+  <div class="card">
+    <h2>거래처별</h2>
+    <div id="bySource" style="overflow-x:auto"></div>
+  </div>
+
+  <div class="card">
+    <h2>품목별</h2>
+    <div id="byItem" style="overflow-x:auto"></div>
+  </div>
+
+  <div class="card">
+    <h2>정산 내역</h2>
+    <div id="records"></div>
+  </div>
+  <p class="small muted" style="text-align:center">주간은 월요일 시작 · 팩스는 명세서 발행일 기준으로 집계됩니다.</p>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+// ===== aT화훼공판장 출하정산서 문자 파서 =====
+function toNum(s) { if (s == null) return null; if (typeof s === 'number') return isFinite(s) ? s : null; const c = String(s).replace(/[^\d.-]/g, ''); if (!c || c === '-' || c === '.') return null; const n = Number(c); return isNaN(n) ? null : n; }
+function pad(n) { return String(n).padStart(2, '0'); }
+
+function parseSmsText(text) {
+  const t = String(text || '').replace(/\r/g, '');
+  const marker = /절화경매\s*결과|경매\s*결과/g;
+  const hits = [];
+  let m;
+  while ((m = marker.exec(t))) hits.push(m.index);
+  if (!hits.length) return [];
+  // 각 메시지의 시작점: 결과 줄 앞쪽의 가장 가까운 '출하정산서' (이전 메시지 이후)
+  const starts = hits.map((pos, i) => {
+    const prev = i === 0 ? 0 : hits[i - 1] + 1;
+    const head = t.lastIndexOf('출하정산서', pos);
+    return head >= prev ? head : pos;
+  });
+  const out = [];
+  starts.forEach((s, i) => {
+    const chunk = t.slice(s, i + 1 < starts.length ? starts[i + 1] : t.length);
+    const r = parseOneSms(chunk);
+    if (r) out.push(r);
+  });
+  return out;
+}
+
+function parseOneSms(chunk) {
+  const dm = chunk.match(/\(\s*(\d{4})\s*[\/.\-]\s*(\d{1,2})\s*[\/.\-]\s*(\d{1,2})\s*\)/) ||
+             chunk.match(/(\d{4})\s*[\/.\-]\s*(\d{1,2})\s*[\/.\-]\s*(\d{1,2})/);
+  if (!dm) return null;
+  const date = `${dm[1]}-${pad(dm[2])}-${pad(dm[3])}`;
+  const seqM = chunk.match(/#\s*(\d+)/);
+  const seq = seqM ? Number(seqM[1]) : null;
+
+  const items = [];
+  chunk.split('\n').forEach(line => {
+    const L = line.trim();
+    const am = L.match(/단가\s*([\d,]+)\s*금액\s*([\d,]+)/);
+    if (!am) return;
+    const before = L.slice(0, am.index).trim();
+    const full = before.match(/^(\S+)\s+(.+?)\s+(\S+)\s+(\d+)\s*상자\s+(\d+)\s*속\s*$/);
+    let item;
+    if (full && /\d/.test(full[1])) {
+      const words = full[2].split(/\s+/);
+      item = { code: full[1], name: words[0], variety: words.slice(1).join(' '), grade: full[3],
+               boxes: Number(full[4]), qty: Number(full[5]) };
+    } else {
+      const toks = before.split(/\s+/);
+      if (toks.length && /\d/.test(toks[0]) && /^[A-Za-z]/.test(toks[0])) toks.shift();
+      const qm = before.match(/(\d+)\s*속/);
+      const bm = before.match(/(\d+)\s*상자/);
+      const nameToks = toks.filter(x => !/^\d+\s*(상자|속)$/.test(x));
+      item = { code: '', name: nameToks[0] || '기타', variety: nameToks.slice(1).join(' '), grade: '',
+               boxes: bm ? Number(bm[1]) : null, qty: qm ? Number(qm[1]) : null };
+    }
+    item.price = toNum(am[1]);
+    item.amount = toNum(am[2]);
+    item.date = date;
+    items.push(item);
+  });
+
+  const grab = re => { const x = chunk.match(re); return x ? toNum(x[1]) : null; };
+  const itemSum = items.reduce((a, b) => a + (b.amount || 0), 0);
+  let gross = grab(/판매대금\s*([\d,]+)/);
+  let deduct = grab(/실공제액\s*([\d,]+)/);
+  if (deduct == null) deduct = grab(/공제\s*합계\s*([\d,]+)/);
+  let net = grab(/차인지급액\s*([\d,]+)/);
+  if (gross == null) gross = itemSum;
+  if (deduct == null && net != null) deduct = gross - net;
+  if (net == null) net = gross - (deduct || 0);
+  if (deduct == null) deduct = gross - net;
+  if (!gross && !net) return null;
+
+  const fees = {
+    상장수수료: grab(/상장수수료\s*([\d,]+)/),
+    운송비: grab(/운송비\s*([\d,]+)/),
+    자조금: grab(/자조금\s*([\d,]+)/),
+  };
+  const warn = [];
+  if (items.length && itemSum !== gross) warn.push(`품목 합계(${itemSum.toLocaleString()})와 판매대금이 다릅니다`);
+  if (gross - deduct !== net) warn.push('판매대금 − 공제 ≠ 지급액');
+
+  const id = ['sms', date.replace(/-/g, ''), seq == null ? 'x' : seq, gross, net].join('_');
+  return { id, kind: 'sms', source: 'aT화훼공판장', date, seq, items, gross, deduct, net, fees, warn,
+           raw: chunk.trim().slice(0, 4000) };
+}
+
+if (typeof module !== 'undefined') module.exports = { parseSmsText };
+
+
+// ===== 상태 =====
+const S = { records: [], period: 'month', metric: 'net', year: new Date().getFullYear(), db: null, dbOk: false, uid: null, col: null, openRec: null, smsPending: [], fax: null };
+const $ = id => document.getElementById(id);
+const won = n => (Math.round(n || 0)).toLocaleString('ko-KR') + '원';
+const fmt = n => (Math.round(n || 0)).toLocaleString('ko-KR');
+const man = n => { const v = (n || 0) / 10000; return (v >= 100 ? Math.round(v) : Math.round(v * 10) / 10).toLocaleString('ko-KR') + '만'; };
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'text') el.textContent = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  kids.flat().forEach(c => { if (c == null || c === false) return; el.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c); });
+  return el;
+}
+function fill(el, ...k) { el.replaceChildren(...k.flat().filter(x => x != null && x !== false)); }
+function hashStr(s) { let x = 5381; for (const ch of s) x = ((x * 33) ^ ch.codePointAt(0)) >>> 0; return x.toString(36); }
+function parseD(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+function ymd(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+function weekStart(d) { const x = new Date(d); const wd = (x.getDay() + 6) % 7; x.setDate(x.getDate() - wd); x.setHours(0, 0, 0, 0); return x; }
+function md(d) { return `${d.getMonth() + 1}/${d.getDate()}`; }
+
+// ===== 설정 =====
+// 재원님이 구글 클라우드에서 만든 'OAuth 클라이언트 ID'를 아래에 넣어 주세요.
+const CONFIG = {
+  clientId: '613034740951-f75ei2ibk6mqclf7t2lckln9otvc35nt.apps.googleusercontent.com',
+  fileName: '꽃 출하 정산 장부.json',
+  defaultModel: 'gemini-2.5-flash',
+};
+const SCOPE = 'https://www.googleapis.com/auth/drive.file';
+const G = { tc: null, token: null, exp: 0, fileId: null, settings: {}, email: '' };
+const lsGet = k => { try { return localStorage.getItem('fs_' + k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { v == null ? localStorage.removeItem('fs_' + k) : localStorage.setItem('fs_' + k, v); } catch (e) {} };
+
+// ===== 저장소 (각자 구글 드라이브) =====
+function setStatus(t) { $('status').textContent = t; }
+function authErr() { const e = new Error('auth'); e.code = 'auth'; return e; }
+function gisReady() { return new Promise((res, rej) => { let n = 0; const t = setInterval(() => { if (window.google && google.accounts && google.accounts.oauth2) { clearInterval(t); res(); } else if (++n > 150) { clearInterval(t); rej(new Error('gis')); } }, 100); }); }
+async function initAuth() {
+  render();
+  if (!CONFIG.clientId || CONFIG.clientId.startsWith('여기에')) { setStatus('아직 설정이 끝나지 않았습니다. 관리자가 클라이언트 ID를 넣어야 합니다.'); $('loginBtn').disabled = true; return; }
+  try { await gisReady(); } catch (e) { setStatus('구글 로그인 도구를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.'); return; }
+  G.tc = google.accounts.oauth2.initTokenClient({ client_id: CONFIG.clientId, scope: SCOPE, callback: onToken,
+    error_callback: () => setStatus('로그인 창이 닫혔거나 실패했습니다. 다시 눌러 주세요.') });
+  setStatus(lsGet('hint') ? '다시 로그인하면 내 장부를 불러옵니다.' : '구글로 로그인해 주세요.');
+}
+function login() { if (!G.tc) return; const hint = lsGet('hint'); G.tc.requestAccessToken(hint ? { prompt: '', login_hint: hint } : { prompt: 'consent' }); }
+async function onToken(r) {
+  if (!r || r.error) { setStatus('로그인하지 못했습니다. 다시 시도해 주세요.'); return; }
+  if (!google.accounts.oauth2.hasGrantedAllScopes(r, SCOPE)) { setStatus('구글 드라이브 접근을 허용해야 장부를 저장할 수 있습니다. 다시 로그인하며 허용해 주세요.'); return; }
+  G.token = r.access_token; G.exp = Date.now() + (Number(r.expires_in || 3600) - 60) * 1000;
+  try {
+    const a = await api('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)');
+    G.email = (a.user && a.user.emailAddress) || ''; if (G.email) lsSet('hint', G.email);
+    setStatus('내 장부를 불러오는 중…');
+    const L = await readLedger();
+    S.records = L.records; G.settings = L.settings || {}; S.dbOk = true;
+    showAuth(); updateFax(); render();
+    setStatus(S.records.length ? `내 구글 드라이브 장부 · 정산 ${S.records.length}건` : '내 장부가 비어 있습니다. 아래에서 문자나 팩스를 넣어 주세요.');
+  } catch (e) { setStatus(e.code === 'auth' ? '로그인이 풀렸습니다. 다시 로그인해 주세요.' : e.code === 'corrupt' ? '장부 파일을 읽을 수 없어 저장을 멈췄습니다. 드라이브의 장부 파일을 확인해 주세요.' : '장부를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'); showAuth(); }
+}
+function showAuth() {
+  const on = !!G.token;
+  $('loginBtn').textContent = on ? '다시 연결' : '구글로 로그인'; $('loginBtn').hidden = on;
+  $('setBtn').hidden = !on; $('logoutBtn').hidden = !on;
+  $('who').textContent = on ? `${G.email || '구글 계정'} · 장부는 이 계정의 구글 드라이브에만 저장됩니다` : '구글 계정으로 로그인하면 내 구글 드라이브에 장부가 저장됩니다.';
+}
+async function api(url, opt = {}, raw) {
+  if (!G.token || Date.now() > G.exp) { G.token = null; showAuth(); throw authErr(); }
+  const res = await fetch(url, { ...opt, headers: { ...(opt.headers || {}), Authorization: 'Bearer ' + G.token } });
+  if (res.status === 401) { G.token = null; showAuth(); throw authErr(); }
+  if (!res.ok) { const e = new Error('drive ' + res.status); e.code = res.status === 403 || res.status === 429 ? 'busy' : 'drive'; throw e; }
+  return raw ? res : res.json();
+}
+async function findFile() {
+  if (G.fileId) return G.fileId;
+  const q = encodeURIComponent(`name='${CONFIG.fileName}' and trashed=false`);
+  const r = await api(`https://www.googleapis.com/drive/v3/files?q=${q}&spaces=drive&orderBy=modifiedTime desc&fields=files(id,name)`);
+  if (r.files && r.files.length) return (G.fileId = r.files[0].id);
+  const meta = { name: CONFIG.fileName, mimeType: 'application/json', description: '꽃 출하 정산 앱 장부 (지우면 장부가 사라집니다)' };
+  const bd = 'fs' + Math.random().toString(36).slice(2);
+  const body = `--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${bd}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify({ app: 'flower-settlement', v: 1, settings: {}, records: [] })}\r\n--${bd}--`;
+  const c = await api('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + bd }, body });
+  return (G.fileId = c.id);
+}
+async function readLedger() {
+  const id = await findFile();
+  const res = await api(`https://www.googleapis.com/drive/v3/files/${id}?alt=media`, {}, true);
+  const txt = await res.text();
+  let L; try { L = txt.trim() ? JSON.parse(txt) : { records: [] }; } catch (e) { const er = new Error('corrupt'); er.code = 'corrupt'; throw er; }
+  if (!L || typeof L !== 'object' || (L.records != null && !Array.isArray(L.records))) { const er = new Error('corrupt'); er.code = 'corrupt'; throw er; }
+  L.records = (L.records || []).filter(r => r && typeof r.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.date));
+  L.settings = L.settings || {};
+  return L;
+}
+async function writeLedger(L) {
+  const id = await findFile();
+  await api(`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=media`, { method: 'PATCH', headers: { 'Content-Type': 'application/json; charset=UTF-8' }, body: JSON.stringify({ app: 'flower-settlement', v: 1, settings: L.settings, records: L.records }) });
+}
+// 한 번에 하나씩: 최신 장부를 읽고 바꾼 뒤 다시 씁니다 (폰 두 대에서 써도 서로 덮어쓰지 않게)
+let queue = Promise.resolve();
+function mutate(fn) {
+  const run = queue.then(async () => { const L = await readLedger(); fn(L); await writeLedger(L); S.records = L.records; G.settings = L.settings; render(); });
+  queue = run.catch(() => {});
+  return run;
+}
+function saveRecords(list) {
+  const recs = list.map(r => { const x = JSON.parse(JSON.stringify(r)); x.savedAt = new Date().toISOString(); return x; });
+  return mutate(L => { const ids = new Set(recs.map(r => r.id)); L.records = L.records.filter(x => !ids.has(x.id)).concat(recs); });
+}
+function saveRecord(r) { return saveRecords([r]); }
+function deleteRecord(id) { return mutate(L => { L.records = L.records.filter(x => x.id !== id); }); }
+
+function saveErrText(e) {
+  const c = e && e.code;
+  if (c === 'auth') return '구글 로그인이 풀렸습니다. 위의 "다시 연결"을 누른 뒤 다시 저장해 주세요.';
+  if (c === 'corrupt') return '장부 파일을 읽을 수 없어 저장하지 않았습니다.';
+  if (c === 'busy') return '구글 드라이브가 바쁩니다. 잠시 후 다시 시도해 주세요.';
+  return '저장하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.';
+}
+
+// ===== 집계 =====
+function recsOfYear(y) { return S.records.filter(r => r.date && r.date.startsWith(String(y))); }
+function buckets() {
+  const y = S.year, m = S.metric;
+  const out = [];
+  if (S.period === 'year') {
+    const ys = [...new Set(S.records.map(r => Number(r.date.slice(0, 4))))].concat(new Date().getFullYear());
+    const lo = Math.min(...ys), hi = Math.max(...ys);
+    for (let k = lo; k <= hi; k++) out.push({ key: String(k), label: k + '년', from: `${k}-01-01`, to: `${k}-12-31` });
+  } else if (S.period === 'month') {
+    for (let k = 1; k <= 12; k++) { const last = new Date(y, k, 0).getDate(); out.push({ key: `${y}-${pad(k)}`, label: k + '월', from: `${y}-${pad(k)}-01`, to: `${y}-${pad(k)}-${pad(last)}` }); }
+  } else {
+    const today = new Date();
+    const lastData = recsOfYear(y).reduce((a, r) => r.date > a ? r.date : a, '');
+    const endD = y === today.getFullYear() ? new Date(Math.max(today, lastData ? parseD(lastData) : 0)) : new Date(y, 11, 31);
+    let ws = weekStart(new Date(y, 0, 1));
+    let n = 1;
+    while (ws <= endD) {
+      const we = new Date(ws); we.setDate(we.getDate() + 6);
+      out.push({ key: ymd(ws), label: md(ws), full: `${md(ws)}~${md(we)}`, from: ymd(ws), to: ymd(we), n: n++ });
+      ws = new Date(ws); ws.setDate(ws.getDate() + 7);
+    }
+  }
+  out.forEach(b => {
+    const rs = S.records.filter(r => r.date >= b.from && r.date <= b.to && (S.period === 'year' || r.date.startsWith(String(y)) || S.period === 'week'));
+    b.gross = rs.reduce((a, r) => a + (r.gross || 0), 0);
+    b.deduct = rs.reduce((a, r) => a + (r.deduct || 0), 0);
+    b.net = rs.reduce((a, r) => a + (r.net || 0), 0);
+    b.count = rs.length;
+    b.value = b[m];
+  });
+  return out;
+}
+
+// ===== 렌더 =====
+function render() { renderYears(); renderKpis(); renderChart(); renderSource(); renderItems(); renderRecords(); }
+
+function renderYears() {
+  const sel = $('year');
+  const ys = [...new Set(S.records.map(r => Number(r.date.slice(0, 4))).concat(new Date().getFullYear()))].sort((a, b) => b - a);
+  if (!ys.includes(S.year)) S.year = ys.includes(new Date().getFullYear()) ? new Date().getFullYear() : ys[0];
+  const cur = String(S.year);
+  fill(sel, ...ys.map(y => h('option', { value: y, text: y + '년' })));
+  sel.value = cur;
+}
+
+function renderKpis() {
+  const rs = recsOfYear(S.year);
+  const g = rs.reduce((a, r) => a + (r.gross || 0), 0), d = rs.reduce((a, r) => a + (r.deduct || 0), 0), n = rs.reduce((a, r) => a + (r.net || 0), 0);
+  const now = new Date();
+  let monthNet = 0, label = '';
+  if (S.year === now.getFullYear()) {
+    const mk = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
+    monthNet = rs.filter(r => r.date.startsWith(mk)).reduce((a, r) => a + (r.net || 0), 0);
+    label = `이번 달 ${won(monthNet)}`;
+  }
+  fill($('kpis'), 
+    h('div', { class: 'kpi hero' }, h('div', { class: 'l', text: `${S.year}년 실수령 합계` }), h('div', { class: 'v num', text: won(n) }), label ? h('div', { class: 's num', text: label }) : null),
+    h('div', { class: 'kpi' }, h('div', { class: 'l', text: '판매대금' }), h('div', { class: 'v num', text: won(g) })),
+    h('div', { class: 'kpi' }, h('div', { class: 'l', text: '공제 (수수료·운송비 등)' }), h('div', { class: 'v num', text: won(d) }), g ? h('div', { class: 's num muted', text: `판매대금의 ${(d / g * 100).toFixed(1)}%` }) : null),
+    h('div', { class: 'kpi' }, h('div', { class: 'l', text: '정산 건수' }), h('div', { class: 'v num', text: rs.length + '건' }), h('div', { class: 's muted', text: `문자 ${rs.filter(r => r.kind === 'sms').length} · 팩스 ${rs.filter(r => r.kind === 'fax').length}` }))
+  );
+}
+
+function niceMax(v) { if (v <= 0) return 100000; const p = Math.pow(10, Math.floor(Math.log10(v))); const f = v / p; const nf = f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10; return nf * p; }
+
+function renderChart() {
+  const bs = buckets();
+  const mLabel = S.metric === 'net' ? '실수령' : '판매대금';
+  const total = bs.reduce((a, b) => a + b.value, 0);
+  $('chartCaption').textContent = S.period === 'year' ? `연도별 ${mLabel}` : S.period === 'month' ? `${S.year}년 월별 ${mLabel} · 합계 ${won(total)}` : `최근 13주 ${mLabel} · ${S.year}년 전체는 표로 보기`;
+  const all = bs;
+  const view = S.period === 'week' ? bs.slice(-13) : bs;
+  const box = $('chart');
+  const cw = Math.max(box.clientWidth || 600, 280);
+  const slot = S.period === 'year' ? Math.max(40, Math.min(90, (cw - 52) / view.length)) : Math.max(22, (cw - 52) / view.length);
+  const W = Math.max(cw, 44 + slot * view.length + 8), H = 200, padL = 44, padB = 22, padT = 10;
+  const max = niceMax(Math.max(...view.map(b => b.value), 0));
+  const y = v => padT + (H - padT - padB) * (1 - v / max);
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', `${mLabel} 막대그래프`);
+  const add = (tag, at, txt) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; svg.appendChild(e); return e; };
+  for (let i = 0; i <= 4; i++) {
+    const v = max * i / 4, yy = y(v);
+    add('line', { x1: padL, x2: W - 4, y1: yy, y2: yy, class: 'grid' });
+    add('text', { x: padL - 6, y: yy + 3, 'text-anchor': 'end', class: 'axis num' }, i === 0 ? '0' : man(v));
+  }
+  const bw = Math.max(6, Math.min(slot - 4, 36));
+  view.forEach((b, i) => {
+    const cx = padL + slot * i + slot / 2;
+    const show = S.period !== 'week' || (view.length - 1 - i) % 2 === 0;
+    if (show) add('text', { x: cx, y: H - 6, 'text-anchor': 'middle', class: 'axis' }, b.label);
+    const hit = add('rect', { x: cx - slot / 2, y: padT, width: slot, height: H - padT - padB, fill: 'transparent', class: 'bar-hit', tabindex: b.value ? 0 : -1 });
+    if (b.value > 0) {
+      const top = y(b.value), base = y(0), hgt = Math.max(2, base - top), r = Math.min(4, bw / 2, hgt);
+      const x0 = cx - bw / 2, x1 = cx + bw / 2, t = base - hgt;
+      add('path', { class: 'bar', d: `M${x0},${base}V${t + r}Q${x0},${t} ${x0 + r},${t}H${x1 - r}Q${x1},${t} ${x1},${t + r}V${base}Z` });
+    } else { add('g', {}); }
+    const tipText = () => [won(b.value), `${S.period === 'week' ? b.full : b.label} · ${b.count}건`];
+    const showTip = (ev) => { const tp = $('tip'); fill(tp, h('b', { class: 'num', text: tipText()[0] }), h('span', { text: tipText()[1] })); tp.style.display = 'block';
+      const rc = hit.getBoundingClientRect(); const px = ev && ev.clientX != null ? ev.clientX : rc.left + rc.width / 2; const py = ev && ev.clientY != null ? ev.clientY : rc.top + 30;
+      tp.style.left = Math.min(window.innerWidth - tp.offsetWidth - 8, Math.max(8, px - tp.offsetWidth / 2)) + 'px'; tp.style.top = Math.max(8, py - tp.offsetHeight - 14) + 'px'; };
+    hit.addEventListener('pointermove', showTip); hit.addEventListener('pointerdown', showTip);
+    hit.addEventListener('focus', () => showTip(null));
+    hit.addEventListener('pointerleave', () => $('tip').style.display = 'none'); hit.addEventListener('blur', () => $('tip').style.display = 'none');
+  });
+  fill(box, svg);
+  // 표
+  const rows = all.filter(b => b.count || S.period !== 'week').slice().reverse();
+  fill($('periodTable'), h('table', { class: 'num' },
+    h('thead', {}, h('tr', {}, h('th', { text: '기간' }), h('th', { text: '판매대금' }), h('th', { text: '공제' }), h('th', { text: '실수령' }), h('th', { text: '건수' }))),
+    h('tbody', {}, rows.length ? rows.map(b => h('tr', {}, h('td', { text: S.period === 'week' ? b.full : b.label }), h('td', { text: fmt(b.gross) }), h('td', { text: fmt(b.deduct) }), h('td', { text: fmt(b.net) }), h('td', { text: b.count }))) : h('tr', {}, h('td', { colspan: 5, class: 'muted', text: '내역 없음' })))
+  ));
+}
+
+function renderSource() {
+  const rs = recsOfYear(S.year);
+  const m = {};
+  rs.forEach(r => { const k = r.source || '기타'; m[k] = m[k] || { g: 0, d: 0, n: 0, c: 0 }; m[k].g += r.gross || 0; m[k].d += r.deduct || 0; m[k].n += r.net || 0; m[k].c++; });
+  const list = Object.entries(m).sort((a, b) => b[1].n - a[1].n);
+  const tot = list.reduce((a, [, v]) => a + v.n, 0);
+  if (!list.length) { fill($('bySource'), h('div', { class: 'empty', text: '내역이 없습니다' })); return; }
+  fill($('bySource'), h('table', { class: 'num' },
+    h('thead', {}, h('tr', {}, h('th', { text: '거래처' }), h('th', { text: '판매대금' }), h('th', { text: '공제율' }), h('th', { text: '실수령' }))),
+    h('tbody', {}, list.map(([k, v]) => h('tr', {},
+      h('td', {}, h('div', { text: `${k} (${v.c}건)` }), h('span', { class: 'sharebar', style: `width:${tot ? Math.max(2, v.n / tot * 100) : 0}%` })),
+      h('td', { text: fmt(v.g) }), h('td', { text: v.g ? (v.d / v.g * 100).toFixed(1) + '%' : '-' }), h('td', { text: fmt(v.n) }))))
+  ));
+}
+
+function renderItems() {
+  const rs = recsOfYear(S.year);
+  const m = {};
+  rs.forEach(r => (r.items || []).forEach(it => { const k = (it.name || '기타').trim(); m[k] = m[k] || { q: 0, a: 0, qa: 0 }; m[k].a += it.amount || 0; if (it.qty) { m[k].q += it.qty; m[k].qa += it.amount || 0; } }));
+  const list = Object.entries(m).sort((a, b) => b[1].a - a[1].a);
+  if (!list.length) { fill($('byItem'), h('div', { class: 'empty', text: '내역이 없습니다' })); return; }
+  fill($('byItem'), h('table', { class: 'num' },
+    h('thead', {}, h('tr', {}, h('th', { text: '품목' }), h('th', { text: '수량(속)' }), h('th', { text: '평균 단가' }), h('th', { text: '판매금액' }))),
+    h('tbody', {}, list.map(([k, v]) => h('tr', {}, h('td', { text: k }), h('td', { text: v.q ? fmt(v.q) : '-' }), h('td', { text: v.q ? fmt(v.qa / v.q) : '-' }), h('td', { text: fmt(v.a) }))))
+  ), h('p', { class: 'small muted', style: 'margin:8px 0 0', text: '품목별 금액은 공제 전 판매금액입니다.' }));
+}
+
+function renderRecords() {
+  const rs = recsOfYear(S.year).slice().sort((a, b) => (b.date + (b.savedAt || '')).localeCompare(a.date + (a.savedAt || '')));
+  if (!rs.length) { fill($('records'), h('div', { class: 'empty', text: `${S.year}년 정산 내역이 없습니다` })); return; }
+  const kids = [];
+  rs.forEach(r => {
+    const itemsTxt = (r.items || []).map(i => i.name).filter((v, i, a) => a.indexOf(v) === i).join(', ');
+    kids.push(h('div', { class: 'rec', onclick: () => { S.openRec = S.openRec === r.id ? null : r.id; renderRecords(); } },
+      h('div', {}, h('div', { text: `${r.date.slice(5).replace('-', '/')} · ${r.source || '거래처 미상'}${r.kind === 'sms' && r.seq ? ' #' + r.seq : ''}` }), h('div', { class: 'src', text: (r.kind === 'sms' ? '문자' : '팩스') + (itemsTxt ? ' · ' + itemsTxt : '') + (r.period ? ' · ' + r.period : '') })),
+      h('div', { style: 'text-align:right' }, h('div', { class: 'num', style: 'font-weight:600', text: won(r.net) }), h('div', { class: 'src num', text: '판매 ' + fmt(r.gross) }))
+    ));
+    if (S.openRec === r.id) {
+      const det = h('div', { class: 'rec-detail' });
+      if ((r.items || []).length) det.appendChild(h('table', { class: 'num' },
+        h('thead', {}, h('tr', {}, h('th', { text: '날짜' }), h('th', { text: '품목' }), h('th', { text: '수량' }), h('th', { text: '단가' }), h('th', { text: '금액' }))),
+        h('tbody', {}, r.items.map(i => h('tr', {}, h('td', { text: (i.date || '').slice(5) }), h('td', { text: [i.name, i.variety, i.grade].filter(Boolean).join(' ') }), h('td', { text: i.qty != null ? fmt(i.qty) : '' }), h('td', { text: i.price != null ? fmt(i.price) : '' }), h('td', { text: fmt(i.amount) }))))));
+      det.appendChild(h('div', { class: 'num', style: 'margin-top:6px' }, `판매대금 ${fmt(r.gross)} − 공제 ${fmt(r.deduct)} = 실수령 ${fmt(r.net)}`));
+      if (r.feeNote) det.appendChild(h('div', { class: 'muted', text: r.feeNote }));
+      const del = h('button', { class: 'btn sm danger', style: 'margin-top:8px', text: '이 정산 삭제' });
+      del.addEventListener('click', async ev => {
+        ev.stopPropagation();
+        if (del.dataset.armed) { del.disabled = true; try { await deleteRecord(r.id); S.openRec = null; } catch (e) { del.textContent = '삭제 실패'; } }
+        else { del.dataset.armed = '1'; del.textContent = '한 번 더 누르면 삭제됩니다'; }
+      });
+      det.appendChild(del);
+      kids.push(det);
+    }
+  });
+  fill($('records'), ...kids);
+}
+
+// ===== 문자 입력 =====
+function isDupSms(r) {
+  return S.records.some(x => x.kind === 'sms' && (x.id === r.id || (x.date === r.date && x.gross === r.gross && x.net === r.net && (x.seq == null || r.seq == null || x.seq === r.seq))));
+}
+$('smsParse').addEventListener('click', () => previewSms(parseSmsText($('smsText').value), '문자'));
+function extractBackupText(raw) {
+  if (!/<smses|<sms\s|<mms\s/.test(raw)) return raw;
+  const msgs = [];
+  try {
+    const doc = new DOMParser().parseFromString(raw, 'text/xml');
+    if (doc.getElementsByTagName('parsererror').length) throw new Error('xml');
+    for (const s of doc.getElementsByTagName('sms')) msgs.push(s.getAttribute('body') || '');
+    for (const m of doc.getElementsByTagName('mms')) {
+      const sub = m.getAttribute('sub'); const texts = [];
+      for (const p of m.getElementsByTagName('part')) { const ct = (p.getAttribute('ct') || '').toLowerCase(); if (ct.startsWith('text/plain')) texts.push(p.getAttribute('text') || ''); }
+      msgs.push(((sub && sub !== 'null') ? '제목 ' + sub + '\n' : '') + texts.join('\n'));
+    }
+  } catch (e) {
+    const dec = s => s.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+    for (const m of raw.matchAll(/\s(?:body|text)="([^"]*)"/g)) msgs.push(dec(m[1]));
+  }
+  return msgs.filter(t => /경매\s*결과/.test(t)).join('\n\n');
+}
+$('smsFile').addEventListener('change', async ev => {
+  const f = ev.target.files && ev.target.files[0]; ev.target.value = '';
+  if (!f) return;
+  if (f.size > 80 * 1024 * 1024) { fill($('smsPreview'), h('div', { class: 'note err', text: '백업 파일이 너무 커서 폰에서 읽기 어렵습니다. 문자 백업 앱에서 공판장 번호의 문자만, 사진 없이 백업해 주세요.' })); return; }
+  fill($('smsPreview'), h('div', { class: 'small muted', style: 'padding:10px 0' }, h('span', { class: 'spinner' }), `${f.name} 읽는 중…`));
+  try { const raw = await f.text(); previewSms(parseSmsText(extractBackupText(raw)), '백업 파일'); }
+  catch (e) { fill($('smsPreview'), h('div', { class: 'note err', text: '파일을 읽지 못했습니다.' })); }
+});
+function previewSms(list, srcLabel) {
+  const seen = new Set();
+  S.smsPending = list.filter(r => { if (seen.has(r.id)) return false; seen.add(r.id); return true; }).map(r => ({ ...r, dup: isDupSms(r) }));
+  const box = $('smsPreview');
+  if (!list.length) { fill(box, h('div', { class: 'note err', text: srcLabel === '백업 파일' ? '백업 파일에서 공판장 정산 문자를 찾지 못했습니다. 백업할 때 MMS(장문 문자)도 포함했는지 확인해 주세요.' : '정산 문자를 찾지 못했습니다. "절화경매 결과 (날짜)" 줄이 포함되어 있는지 확인해 주세요.' })); return; }
+  const fresh = S.smsPending.filter(r => !r.dup);
+  const dupN = S.smsPending.length - fresh.length;
+  const shown = fresh.length ? fresh : S.smsPending;
+  const kids = shown.slice(0, 8).map(r => h('div', { class: 'pv' },
+    h('div', { class: 'top' }, h('span', { text: `${r.date}${r.seq ? ' #' + r.seq : ''}` }), r.dup ? h('span', { class: 'tag dup', text: '이미 저장됨' }) : r.warn.length ? h('span', { class: 'tag warn', text: '확인 필요' }) : h('span', { class: 'tag', text: '새 정산' })),
+    h('div', { class: 'muted', text: r.items.map(i => `${i.name} ${i.variety || ''} ${i.grade || ''} ${i.qty != null ? i.qty + '속' : ''} @${fmt(i.price)}`.replace(/\s+/g, ' ')).join(' / ') || '품목 정보 없음' }),
+    h('div', { class: 'num', text: `판매 ${fmt(r.gross)} − 공제 ${fmt(r.deduct)} = 실수령 ${fmt(r.net)}` }),
+    r.warn.length ? h('div', { class: 'note', text: r.warn.join(' · ') }) : null
+  ));
+  if (shown.length > 8) kids.push(h('div', { class: 'small muted', style: 'margin-top:6px', text: `외 ${shown.length - 8}건` }));
+  const saveBtn = h('button', { class: 'btn primary', style: 'margin-top:10px;width:100%', text: fresh.length ? `새 정산 ${fresh.length}건 저장` : '저장할 새 정산이 없습니다' });
+  if (!fresh.length) saveBtn.disabled = true;
+  saveBtn.addEventListener('click', async () => {
+    saveBtn.disabled = true; saveBtn.textContent = `저장 중… ${fresh.length}건`;
+    const recs = fresh.map(r => { const { dup, ...rec } = r; return rec; });
+    let fail = 0, lastErr = null;
+    try { await saveRecords(recs); } catch (e) { fail = recs.length; lastErr = e; }
+    const ok = recs.length - fail;
+    fill(box, h('div', { class: 'note ' + (fail ? 'err' : 'ok'), text: fail ? `저장하지 못했습니다. ${saveErrText(lastErr)}` : `${ok}건 저장했습니다.` }));
+    if (!fail) $('smsText').value = '';
+  });
+  fill(box, h('div', { class: 'small muted', style: 'margin-top:10px', text: `${srcLabel}에서 정산 문자 ${list.length}통 읽음 · 새 정산 ${fresh.length}건${dupN ? ` · 이미 저장됨 ${dupN}건` : ''}${list.length - S.smsPending.length ? ` · 같은 문자 중복 ${list.length - S.smsPending.length}통` : ''}` }), ...kids, saveBtn);
+}
+
+// ===== 팩스 입력 =====
+function gemKey() { return (G.settings && G.settings.geminiKey) || ''; }
+function updateFax() {
+  const can = !!G.token && !!gemKey();
+  $('faxPick').style.display = can ? '' : 'none';
+  fill($('faxAiNote'), can ? null : h('div', { class: 'note', text: G.token ? '사진 읽기를 쓰려면 위의 설정에서 Gemini 키를 넣어 주세요. 지금은 직접 입력만 됩니다.' : '로그인하면 명세서를 저장할 수 있습니다.' }));
+}
+function blobToB64(b) { return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1]); fr.onerror = rej; fr.readAsDataURL(b); }); }
+function looseJson(t) { t = String(t || '').trim(); try { return JSON.parse(t); } catch (e) {} const m = t.match(/```(?:json)?\s*([\s\S]*?)```/); if (m) { try { return JSON.parse(m[1]); } catch (e) {} } const i = t.indexOf('{'), j = t.lastIndexOf('}'); if (i >= 0 && j > i) { try { return JSON.parse(t.slice(i, j + 1)); } catch (e) {} } const er = new Error('json'); er.code = 'invalid_json'; throw er; }
+async function readFaxImage(blob) {
+  const key = gemKey(); if (!key) { const e = new Error('nokey'); e.code = 'nokey'; throw e; }
+  const model = (G.settings.model || CONFIG.defaultModel).trim();
+  const body = { contents: [{ parts: [{ text: FAX_PROMPT }, { inline_data: { mime_type: 'image/jpeg', data: await blobToB64(blob) } }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0 } };
+  let res;
+  try { res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body) }); }
+  catch (e) { const er = new Error('net'); er.code = 'upstream_error'; throw er; }
+  if (!res.ok) { const er = new Error('gemini ' + res.status); er.code = res.status === 429 ? 'rate_limited' : res.status === 400 || res.status === 403 ? 'badkey' : res.status === 404 ? 'nomodel' : 'upstream_error'; throw er; }
+  const j = await res.json();
+  const txt = (((j.candidates || [])[0] || {}).content || {}).parts;
+  return looseJson((txt || []).map(p => p.text || '').join(''));
+}
+function shrinkImage(file, maxSide = 2000) {
+  return new Promise((res, rej) => {
+    const img = new Image(); const url = URL.createObjectURL(file);
+    img.onload = () => { const s = Math.min(1, maxSide / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); c.toBlob(b => { URL.revokeObjectURL(url); b ? res(b) : rej(new Error('변환 실패')); }, 'image/jpeg', 0.88); };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('이미지를 열 수 없습니다')); };
+    img.src = url;
+  });
+}
+const FAX_PROMPT = `이 이미지는 꽃 농가가 화훼 도매상(원예사)에게서 팩스로 받은 "거래명세서/거래명세표"입니다. 표를 읽어 아래 JSON 하나만 출력하세요. 설명 문장은 쓰지 마세요.
+{
+ "source": "명세서를 보낸 도매상 상호 (예: 신라원예, 동광원예). '귀하/사장님'으로 적힌 받는 사람(농가)이 아님",
+ "date": "YYYY-MM-DD, 발신일자 또는 발행일자",
+ "period": "거래기간이 적혀 있으면 'MM/DD~MM/DD', 없으면 null",
+ "items": [{"date":"YYYY-MM-DD","name":"품목명","qty":수량,"price":단가,"amount":금액}],
+ "gross": 품목 금액의 합계(총금액/계),
+ "fees": [{"name":"수수료/운송비 등 공제 항목명","amount":금액}],
+ "net": 농가에 실제 지급되는 금액(입금액/잔액/차인지급액)
+}
+규칙:
+- 숫자는 쉼표 없는 정수.
+- 날짜 칸이 비어 있는 품목 줄은 바로 위 줄의 날짜를 따릅니다. 연도가 없으면 발신일자의 연도를 씁니다.
+- '송금' 줄은 지난 대금을 보낸 기록이므로 items와 gross에서 제외합니다. 금액이 0인 줄, 전잔액/송금액/나머지금액 같은 잔고 정리 칸도 제외합니다.
+- '비고' 칸 등에 따로 적힌 공제 금액(예: 운송비)이 있고 gross - 수수료 ≠ net 이면 그 금액도 fees에 넣습니다(이름을 모르면 "기타 공제").
+- 확실히 읽을 수 없는 숫자는 null로 둡니다.`;
+
+$('faxFile').addEventListener('change', async ev => {
+  const f = ev.target.files && ev.target.files[0]; ev.target.value = '';
+  if (!f) return;
+  const th = $('faxThumb'); th.src = URL.createObjectURL(f); th.hidden = false;
+  fill($('faxForm'), h('div', { class: 'small muted', style: 'padding:10px 0' }, h('span', { class: 'spinner' }), '명세서를 읽는 중… (20~40초)'));
+  try {
+    const blob = await shrinkImage(f);
+    const res = await readFaxImage(blob);
+    const v = res && typeof res === 'object' && !Array.isArray(res) ? res : {};
+    const normDate = (s, fb) => { const m = String(s || '').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/); return m ? `${m[1]}-${pad(m[2])}-${pad(m[3])}` : fb; };
+    const date = normDate(v.date, ymd(new Date()));
+    const fees = (Array.isArray(v.fees) ? v.fees : []).map(x => ({ name: String((x && x.name) || '공제'), amount: toNum(x && x.amount) })).filter(x => x.amount);
+    const items = (Array.isArray(v.items) ? v.items : []).filter(x => x && typeof x === 'object').map(x => ({ date: normDate(x.date, date), name: String(x.name || '').trim(), qty: toNum(x.qty), price: toNum(x.price), amount: toNum(x.amount) }));
+    const gross = toNum(v.gross), net = toNum(v.net);
+    const deduct = fees.reduce((a, x) => a + x.amount, 0);
+    openFaxForm({ source: String(v.source || '').trim(), date, period: v.period ? String(v.period) : '', items, gross, deduct: deduct || (gross != null && net != null ? gross - net : null), net, feeNote: fees.map(x => `${x.name} ${fmt(x.amount)}`).join(' / ') }, true);
+  } catch (e) {
+    const code = e && e.code;
+    fill($('faxForm'), h('div', { class: 'note err', text: code === 'badkey' ? 'Gemini 키가 맞지 않거나 사용할 수 없습니다. 설정에서 키를 확인해 주세요.' : code === 'nomodel' ? '설정의 Gemini 모델 이름을 찾을 수 없습니다. 모델 이름을 확인해 주세요.' : code === 'rate_limited' ? '지금은 사진 읽기를 더 쓸 수 없습니다(사용량 한도). 잠시 후 다시 하거나 직접 입력해 주세요.' : code === 'nokey' ? '설정에서 Gemini 키를 먼저 넣어 주세요.' : '사진을 읽지 못했습니다. 더 밝고 반듯하게 다시 찍거나 직접 입력해 주세요.' }));
+  }
+});
+$('faxManual').addEventListener('click', () => { $('faxThumb').hidden = true; openFaxForm({ source: '', date: ymd(new Date()), period: '', items: [{}], gross: null, deduct: null, net: null, feeNote: '' }, false); });
+
+function openFaxForm(d, fromAi) {
+  S.fax = { ...d, items: (d.items || []).map(i => ({ date: i.date || d.date, name: i.name || '', qty: i.qty ?? null, price: i.price ?? null, amount: i.amount ?? null })) };
+  const knownSrc = [...new Set(S.records.filter(r => r.kind === 'fax').map(r => r.source))];
+  const box = $('faxForm');
+  const num = (val, on) => { const e = h('input', { type: 'text', inputmode: 'numeric', class: 'num', value: val == null ? '' : fmt(val) }); e.addEventListener('input', () => { on(toNum(e.value)); check(); }); return e; };
+  const srcIn = h('input', { type: 'text', value: S.fax.source, list: 'srcList', placeholder: '예: 신라원예' }); srcIn.addEventListener('input', () => S.fax.source = srcIn.value.trim());
+  const dateIn = h('input', { type: 'date', value: S.fax.date }); dateIn.addEventListener('input', () => { const old = (S.fax.date || '').slice(0, 4); S.fax.date = dateIn.value; const ny = (S.fax.date || '').slice(0, 4); if (ny && ny !== old) S.fax.items.forEach(i => { if (i.date && i.date.slice(0, 4) === old) i.date = ny + i.date.slice(4); }); });
+  const grossIn = num(S.fax.gross, v => S.fax.gross = v), deductIn = num(S.fax.deduct, v => S.fax.deduct = v), netIn = num(S.fax.net, v => S.fax.net = v);
+  const chk = h('div');
+  const tbody = h('tbody');
+  const drawItems = () => {
+    fill(tbody, ...S.fax.items.map((it, idx) => {
+      const di = h('input', { type: 'text', value: (it.date || '').slice(5), placeholder: 'MM-DD', style: 'width:52px' }); di.addEventListener('input', () => { const mm = di.value.match(/(\d{1,2})\D+(\d{1,2})/); if (mm) it.date = `${(S.fax.date || '').slice(0, 4)}-${pad(mm[1])}-${pad(mm[2])}`; });
+      const ni = h('input', { type: 'text', value: it.name, style: 'width:64px' }); ni.addEventListener('input', () => it.name = ni.value.trim());
+      const q = num(it.qty, v => it.qty = v); q.style.width = '40px';
+      const p = num(it.price, v => it.price = v); p.style.width = '62px';
+      const a = num(it.amount, v => it.amount = v); a.style.width = '76px';
+      const x = h('button', { class: 'btn sm', text: '×', 'aria-label': '줄 삭제', onclick: () => { S.fax.items.splice(idx, 1); drawItems(); check(); } });
+      return h('tr', {}, h('td', {}, di), h('td', {}, ni), h('td', {}, q), h('td', {}, p), h('td', {}, a), h('td', {}, x));
+    }));
+  };
+  const check = () => {
+    const sum = S.fax.items.reduce((s, i) => s + (i.amount || 0), 0);
+    const msgs = [];
+    if (S.fax.items.length && S.fax.gross != null && sum !== S.fax.gross) msgs.push(`품목 금액 합계 ${fmt(sum)}원 ≠ 판매대금 ${fmt(S.fax.gross)}원`);
+    if (S.fax.gross != null && S.fax.deduct != null && S.fax.net != null && S.fax.gross - S.fax.deduct !== S.fax.net) msgs.push(`판매대금 − 공제 = ${fmt(S.fax.gross - S.fax.deduct)}원 ≠ 입금액 ${fmt(S.fax.net)}원`);
+    fill(chk, msgs.length ? h('div', { class: 'note', text: '숫자가 서로 맞지 않습니다: ' + msgs.join(' · ') }) : (S.fax.gross != null && S.fax.net != null ? h('div', { class: 'note ok', text: '합계가 서로 맞습니다.' }) : null));
+  };
+  drawItems();
+  const addRow = h('button', { class: 'btn sm', text: '+ 품목 줄 추가', onclick: () => { const last = S.fax.items[S.fax.items.length - 1]; S.fax.items.push({ date: last ? last.date : S.fax.date, name: '', qty: null, price: null, amount: null }); drawItems(); } });
+  const sumBtn = h('button', { class: 'btn sm', text: '품목 합계를 판매대금으로', onclick: () => { S.fax.gross = S.fax.items.reduce((s, i) => s + (i.amount || 0), 0); grossIn.value = fmt(S.fax.gross); check(); } });
+  const msg = h('div');
+  const save = h('button', { class: 'btn primary', style: 'width:100%;margin-top:12px', text: '이 명세서 저장' });
+  save.addEventListener('click', async () => {
+    const f = S.fax;
+    if (!f.source || !/^\d{4}-\d{2}-\d{2}$/.test(f.date || '') || f.net == null) { fill(msg, h('div', { class: 'note err', text: '거래처, 기준일, 입금액은 꼭 필요합니다.' })); return; }
+    const fy = Number(f.date.slice(0, 4)); if (fy < 2000 || fy > new Date().getFullYear() + 1) { fill(msg, h('div', { class: 'note err', text: '기준일의 연도를 확인해 주세요.' })); return; }
+    const gross = f.gross != null ? f.gross : f.items.reduce((s, i) => s + (i.amount || 0), 0);
+    const deduct = f.deduct != null ? f.deduct : gross - f.net;
+    const rec = { id: 'fax_' + f.date.replace(/-/g, '') + '_' + hashStr(f.source + '|' + gross + '|' + f.net), kind: 'fax', source: f.source, date: f.date, period: f.period || '', items: f.items.filter(i => i.amount), gross, deduct, net: f.net, feeNote: f.feeNote || '' };
+    const dup = S.records.find(x => x.id === rec.id);
+    if (dup && !save.dataset.armed) { save.dataset.armed = '1'; save.textContent = '같은 명세서가 이미 있습니다. 덮어쓰려면 한 번 더'; return; }
+    save.disabled = true;
+    try { await saveRecord(rec); fill(box, h('div', { class: 'note ok', text: `${rec.source} ${rec.date} 명세서를 저장했습니다 (실수령 ${won(rec.net)}).` })); $('faxThumb').hidden = true; }
+    catch (e) { save.disabled = false; fill(msg, h('div', { class: 'note err', text: saveErrText(e) })); }
+  });
+  const dl = h('datalist', { id: 'srcList' }, knownSrc.map(s => h('option', { value: s })));
+  fill(box, 
+    fromAi ? h('div', { class: 'note ok', text: '사진에서 읽은 내용입니다. 원본과 숫자를 대조해 보세요.' }) : null,
+    h('div', { class: 'form-grid', style: 'margin-top:10px' }, h('label', {}, '거래처', srcIn, dl), h('label', {}, '기준일 (발행일)', dateIn)),
+    h('div', { style: 'overflow-x:auto;margin-top:10px' }, h('table', { class: 'items-tbl' }, h('thead', {}, h('tr', {}, h('th', { text: '날짜' }), h('th', { text: '품목' }), h('th', { text: '수량' }), h('th', { text: '단가' }), h('th', { text: '금액' }), h('th'))), tbody)),
+    h('div', { class: 'row', style: 'margin-top:6px' }, addRow, sumBtn),
+    h('div', { class: 'form-grid', style: 'margin-top:10px;grid-template-columns:1fr 1fr 1fr' }, h('label', {}, '판매대금', grossIn), h('label', {}, '공제 합계', deductIn), h('label', {}, '입금액', netIn)),
+    S.fax.feeNote ? h('div', { class: 'small muted', style: 'margin-top:4px', text: '공제 내역: ' + S.fax.feeNote }) : null,
+    chk, msg, save
+  );
+  check();
+}
+
+// ===== 패널·컨트롤 =====
+function openPanel(id) { ['smsPanel', 'faxPanel'].forEach(p => $(p).classList.toggle('open', p === id && !$(p).classList.contains('open'))); const el = $(id); if (el.classList.contains('open')) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+$('openSms').addEventListener('click', () => openPanel('smsPanel'));
+$('openFax').addEventListener('click', () => openPanel('faxPanel'));
+$('smsClose').addEventListener('click', () => $('smsPanel').classList.remove('open'));
+$('faxClose').addEventListener('click', () => $('faxPanel').classList.remove('open'));
+function wireSeg(id, key) { $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S[key] = b.dataset.v; [...$(id).children].forEach(x => x.setAttribute('aria-pressed', x === b)); renderChart(); }); }
+wireSeg('periodSeg', 'period'); wireSeg('metricSeg', 'metric');
+$('year').addEventListener('change', e => { S.year = Number(e.target.value); render(); });
+let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(renderChart, 150); });
+document.addEventListener('scroll', () => $('tip').style.display = 'none', true);
+
+$('loginBtn').addEventListener('click', login);
+$('logoutBtn').addEventListener('click', () => { if (G.token) try { google.accounts.oauth2.revoke(G.token, () => {}); } catch (e) {} G.token = null; G.fileId = null; G.settings = {}; S.records = []; S.dbOk = false; lsSet('hint', null); $('setPanel').hidden = true; showAuth(); updateFax(); render(); setStatus('로그아웃했습니다. 이 폰에는 장부가 남지 않습니다.'); });
+$('setBtn').addEventListener('click', () => { const p = $('setPanel'); p.hidden = !p.hidden; if (!p.hidden) { $('gemKey').value = gemKey(); $('gemModel').value = G.settings.model || CONFIG.defaultModel; $('setMsg').textContent = ''; } });
+$('setSave').addEventListener('click', async () => {
+  const key = $('gemKey').value.trim(), model = $('gemModel').value.trim() || CONFIG.defaultModel;
+  $('setSave').disabled = true; $('setMsg').textContent = '저장 중…';
+  try { await mutate(L => { L.settings = { ...(L.settings || {}), geminiKey: key, model }; }); $('setMsg').textContent = '저장했습니다.'; updateFax(); }
+  catch (e) { $('setMsg').textContent = saveErrText(e); }
+  $('setSave').disabled = false;
+});
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+updateFax();
+initAuth();
+</script>
+</body>
+</html>

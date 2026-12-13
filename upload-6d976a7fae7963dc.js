@@ -1,0 +1,10 @@
+// 앱 화면 파일만 저장해 둡니다. 장부 내용은 폰에 저장하지 않습니다.
+const CACHE = 'flower-settlement-v1';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'upload-af7cd2d6759cb910.png', 'upload-5d6249f66203bb9e.png'];
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || u.origin !== location.origin) return; // 구글 로그인·드라이브·Gemini 요청은 건드리지 않음
+  e.respondWith(fetch(e.request).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r; }).catch(() => caches.match(e.request)));
+});
